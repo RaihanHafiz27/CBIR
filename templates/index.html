@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Visual Search Engine - E-Commerce</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-gray-50 font-sans min-h-screen text-gray-800">
+    <nav
+      class="flex justify-between items-center bg-white p-4 border-b border-gray-300"
+    >
+      <div class="">
+        <h1 class="text-2xl font-bold text-violet-600 tracking-wide">Xyz</h1>
+      </div>
+      <div class="w-full lg:w-auto flex items-center justify-end gap-3">
+        <div class="relative w-3/5 lg:flex-1">
+          <input
+            type="search"
+            disabled
+            placeholder="Search the products..."
+            class="w-full rounded-lg border border-gray-400 bg-gray-50 py-2 pl-2 pr-4 text-sm text-gray-600 outline-none transition focus:border-indigo-300 cursor-not-allowed"
+          />
+          <span
+            class="absolute inset-y-0 right-3 flex items-center text-gray-400"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="1.5"
+              stroke="currentColor"
+              class="size-6"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
+              />
+            </svg>
+          </span>
+        </div>
+        <button
+          type="button"
+          onclick="openQueryModal()"
+          class="inline-flex items-center justify-center whitespace-nowrap rounded-lg bg-violet-600 px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 cursor-pointer"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.5"
+            stroke="currentColor"
+            class="size-5"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z"
+            />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM18.75 10.5h.008v.008h-.008V10.5Z"
+            />
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <div
+      id="queryModal"
+      class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/50 p-4"
+    >
+      <div
+        class="w-full max-w-2xl rounded-2xl bg-white shadow-2xl overflow-hidden"
+      >
+        <div
+          class="flex items-center justify-between border-b border-gray-200 px-6 py-4"
+        >
+          <div>
+            <h2 class="text-xl font-semibold text-gray-700">
+              Find Similar Products
+            </h2>
+            <p class="text-sm text-gray-500">
+              Upload an image to get visual-based recommendations.
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="closeQueryModal()"
+            class="text-gray-500 hover:text-gray-800 cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="px-6 py-6">
+          <form
+            id="uploadForm"
+            action="/search"
+            method="post"
+            enctype="multipart/form-data"
+            class="space-y-6"
+          >
+            <div
+              id="queryUploadContainer"
+              class="rounded-xl border border-dashed border-gray-300 p-6 text-center bg-violet-50"
+            >
+              <input
+                type="file"
+                id="query_img"
+                name="query_img"
+                accept="image/*"
+                class="hidden"
+                required
+                onchange="previewImage(event)"
+              />
+
+              <label
+                for="query_img"
+                id="queryUploadPlaceholder"
+                class="flex flex-col items-center justify-center gap-3 cursor-pointer"
+              >
+                <span class="text-5xl">📸</span>
+                <div>
+                  <p class="text-sm font-semibold text-slate-900">
+                    Click to select an image
+                  </p>
+                  <p class="text-xs text-gray-500">
+                    Or drag and drop the file here if your browser supports it.
+                  </p>
+                </div>
+              </label>
+
+              <div id="queryPreviewContent" class="hidden">
+                <p
+                  class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-4"
+                >
+                  Selected image
+                </p>
+                <div
+                  class="flex flex-col items-center gap-3 sm:flex-row sm:justify-center"
+                >
+                  <div class="relative">
+                    <img
+                      id="queryPreview"
+                      src="#"
+                      alt="Query Preview"
+                      class="w-32 h-32 rounded-xl object-cover border border-gray-200"
+                    />
+                    <button
+                      type="button"
+                      id="removeImageButton"
+                      class="absolute -top-2 -right-2 rounded-full border border-gray-300 bg-white px-2 py-1 text-xs text-gray-700 shadow-sm transition hover:bg-gray-100 cursor-pointer"
+                      onclick="removePreviewImage(event)"
+                    >
+                      X
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div
+              id="loadingState"
+              class="hidden rounded-2xl border border-violet-100 bg-violet-50 p-4 text-center text-violet-700"
+            >
+              <div class="inline-flex items-center gap-3">
+                <span
+                  class="h-4 w-4 animate-spin rounded-full border-2 border-violet-600 border-t-transparent"
+                ></span>
+                <span class="text-sm">Processing image...</span>
+              </div>
+            </div>
+
+            <div
+              class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <button
+                type="submit"
+                class="w-full sm:w-auto rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-violet-700 cursor-pointer"
+              >
+                Search
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div id="searchStatus" class="hidden"></div>
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+      <section
+        class="relative max-w-4xl rounded-3xl border border-violet-200 bg-violet-50 p-8 shadow-sm mx-auto"
+      >
+        <div class="max-w-3xl flex flex-col gap-y-3">
+          <p
+            class="text-sm uppercase tracking-[0.2em] text-violet-600 font-semibold"
+          >
+            Important Notice
+          </p>
+          <h2 class="text-xl lg:text-3xl font-semibold text-gray-700">
+            Search is limited to available dataset classes
+          </h2>
+          <p
+            class="text-xs lg:text-sm text-justify lg:text-start leading-5 lg:leading-7 text-slate-700 w-full lg:max-w-2xl"
+          >
+            Currently, the system can only search for and display products based
+            on the classes in the dataset. If the uploaded image does not belong
+            to any of the classes in the dataset, the results may not meet your
+            expectations.
+          </p>
+          <ul class="flex items-center gap-x-3">
+            <li
+              class="border border-violet-600 text-violet-600 rounded-md px-2 py-1 text-[10px] lg:text-sm"
+            >
+              Backpack
+            </li>
+            <li
+              class="border border-violet-600 text-violet-600 rounded-md px-2 py-1 text-[10px] lg:text-sm"
+            >
+              Jeans
+            </li>
+            <li
+              class="border border-violet-600 text-violet-600 rounded-md px-2 py-1 text-[10px] lg:text-sm"
+            >
+              Shoes
+            </li>
+            <li
+              class="border border-violet-600 text-violet-600 rounded-md px-2 py-1 text-[10px] lg:text-sm"
+            >
+              Sofa
+            </li>
+            <li
+              class="border border-violet-600 text-violet-600 rounded-md px-2 py-1 text-[10px] lg:text-sm"
+            >
+              T-shirt
+            </li>
+          </ul>
+        </div>
+        <img
+          src="/static/chat.png"
+          alt="chat"
+          class="absolute bottom-2 right-3 w-52 h-40 hidden lg:block"
+        />
+      </section>
+
+      <section
+        id="productCollections"
+        class="grid grid-cols-2 lg:grid-cols-5 gap-4"
+      >
+        {% for collection in initial_collections %} {% for item in
+        collection.products %}
+        <article
+          class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+        >
+          <div class="relative">
+            <img
+              src="{{ item.image_url }}"
+              alt="{{ item.title }}"
+              class="h-48 w-full object-cover"
+            />
+            <span
+              class="absolute top-3 left-3 bg-violet-600 text-white text-[10px] font-bold px-2 py-1 rounded-full"
+            >
+              NEW
+            </span>
+          </div>
+          <div class="p-4 space-y-2">
+            <p
+              class="text-xs font-semibold uppercase tracking-[0.1em] text-gray-700"
+            >
+              {{ collection.category }}
+            </p>
+            <div class="space-y-1">
+              <h3 class="text-sm font-semibold text-gray-700">
+                Product {{ item.title | truncate(10) }}
+              </h3>
+            </div>
+            <div class="flex items-center justify-between">
+              <p class="text-sm font-semibold text-indigo-600">$ 12.5</p>
+              <p class="text-sm text-gray-500">-</p>
+            </div>
+          </div>
+        </article>
+        {% endfor %} {% endfor %}
+      </section>
+    </main>
+
+    <script>
+      function openQueryModal() {
+        const modal = document.getElementById("queryModal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+
+      function closeQueryModal() {
+        const modal = document.getElementById("queryModal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+
+      const uploadContainer = document.getElementById("queryUploadContainer");
+      const fileInput = document.getElementById("query_img");
+
+      function previewImage(event) {
+        const file = event.target.files[0];
+        if (!file) {
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function () {
+          const output = document.getElementById("queryPreview");
+          output.src = reader.result;
+          output.alt = file.name;
+
+          document
+            .getElementById("queryUploadPlaceholder")
+            .classList.add("hidden");
+          document
+            .getElementById("queryPreviewContent")
+            .classList.remove("hidden");
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function removePreviewImage(event) {
+        event.stopPropagation();
+        fileInput.value = "";
+
+        document.getElementById("queryPreview").src = "#";
+        document.getElementById("queryPreview").alt = "Query Preview";
+        document
+          .getElementById("queryUploadPlaceholder")
+          .classList.remove("hidden");
+        document.getElementById("queryPreviewContent").classList.add("hidden");
+      }
+
+      uploadContainer.addEventListener("dragover", function (event) {
+        event.preventDefault();
+        uploadContainer.classList.add("border-violet-600", "bg-violet-50");
+      });
+
+      uploadContainer.addEventListener("dragleave", function () {
+        uploadContainer.classList.remove("border-violet-600", "bg-violet-50");
+      });
+
+      uploadContainer.addEventListener("drop", function (event) {
+        event.preventDefault();
+        uploadContainer.classList.remove("border-violet-600", "bg-violet-50");
+        const files = event.dataTransfer.files;
+        if (files.length > 0) {
+          const dataTransfer = new DataTransfer();
+          dataTransfer.items.add(files[0]);
+          fileInput.files = dataTransfer.files;
+          previewImage({ target: fileInput });
+        }
+      });
+
+      document
+        .getElementById("uploadForm")
+        .addEventListener("submit", async function (e) {
+          if (!fileInput.files || fileInput.files.length === 0) {
+            e.preventDefault();
+            alert("Silakan pilih gambar terlebih dahulu sebelum mencari.");
+            return;
+          }
+          e.preventDefault();
+
+          const formData = new FormData(this);
+          const loadingState = document.getElementById("loadingState");
+          const searchStatus = document.getElementById("searchStatus");
+          const productCollections =
+            document.getElementById("productCollections");
+
+          loadingState.classList.remove("hidden");
+          searchStatus.classList.add("hidden");
+
+          try {
+            console.log("DEBUG: sending POST to /search");
+            const response = await fetch("/search", {
+              method: "POST",
+              body: formData,
+            });
+            const text = await response.text();
+            console.log(
+              "DEBUG: response status",
+              response.status,
+              "text:",
+              text,
+            );
+            let data;
+            try {
+              data = JSON.parse(text);
+            } catch (parseError) {
+              throw new Error(`Server returned non-JSON response: ${text}`);
+            }
+
+            if (!response.ok) {
+              throw new Error(data.error || response.statusText);
+            }
+
+            if (data.error) {
+              alert(data.error);
+              return;
+            }
+
+            const cardsHtml = data.results
+              .map(
+                (item, index) => `
+                <article class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+                  <div class="relative">
+                    <img src="${item.image_url}" alt="${item.label}" class="w-full h-48 object-cover" />
+                    <span class="absolute top-3 left-3 bg-violet-600 text-white text-[10px] font-bold px-2 py-1 rounded-full">
+                      Rank ${index + 1}
+                    </span>
+                  </div>
+                  <div class="p-4 space-y-2">
+                    <p class="text-xs font-semibold uppercase tracking-[0.1em] text-gray-700">${item.label}</p>
+                    <div class="space-y-1">
+                      <h3 class="text-sm font-semibold text-gray-700">Product ${5 + index}</h3>
+                      <div class="flex items-center justify-between">
+                         <p class="text-sm font-semibold text-indigo-600">
+                          $ 12.5
+                          </p>
+                        <p class="text-sm text-gray-500">${(item.score * 100).toFixed(2)} %</p>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              `,
+              )
+              .join("");
+
+            productCollections.innerHTML = cardsHtml;
+
+            searchStatus.classList.remove("hidden");
+            closeQueryModal();
+            productCollections.scrollIntoView({ behavior: "smooth" });
+          } catch (error) {
+            console.error("Error:", error);
+            alert("Terjadi kesalahan sistem saat melakukan retrieval.");
+          } finally {
+            loadingState.classList.add("hidden");
+          }
+        });
+    </script>
+  </body>
+</html>
